@@ -1,0 +1,13 @@
+nombre,sku,precio,stock,categoria
+"Ratón inalámbrico ergonómico",PRD-0001,24.9,150,Electrónica
+"Teclado mecánico retroiluminado",PRD-0002,79,40,Electrónica
+"Silla ergonómica con reposacabezas",PRD-0011,189.99,12,Oficina
+"Cafetera de goteo programable",PRD-0021,54.5,25,Hogar
+"Router Wi-Fi 6",PRD-0101,89.9,30,Electrónica
+"Base refrigeradora para portátil",PRD-0102,29.95,60,Electrónica
+"Destructora de papel",PRD-0103,119,8,Oficina
+"Taza térmica 450 ml",PRD-0104,14.75,200,Hogar
+"Juego de brocas 20 piezas",PRD-0105,22.4,45,Ferretería
+"Guantes de trabajo",PRD-0106,6.9,300,Ferretería
+"Cuaderno de dibujo A3",PRD-0107,9.8,75,Papelería
+"Estuche escolar",PRD-0108,7.25,90,Papelería

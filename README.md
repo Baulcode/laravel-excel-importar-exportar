@@ -1,58 +1,128 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Importar y exportar Excel en Laravel con Laravel Excel (Maatwebsite)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyecto de ejemplo en Laravel 13 que muestra cómo importar y exportar archivos Excel (XLSX) y CSV con el paquete [Laravel Excel](https://laravel-excel.com) (`maatwebsite/excel` 4.x). Trabaja sobre un módulo de **Productos** (nombre, SKU único, precio, stock y categoría): exporta con filtros, formato de columnas y autoajuste de ancho, importa con validación fila por fila, actualiza los productos cuyo SKU ya existe (upsert) y muestra un reporte con los errores de cada fila.
 
-## About Laravel
+Usa SQLite y Bootstrap por CDN: no hace falta configurar MySQL ni ejecutar npm.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Características
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Exportación a **XLSX** y **CSV** con cabeceras, cabecera en negrita con fondo, fila de cabecera fija, formato numérico y de fecha por columna, y autoajuste de ancho (`ShouldAutoSize`).
+- CSV con BOM UTF-8, para que Excel muestre bien las tildes y la ñ.
+- Exportación **con filtros** (categoría y búsqueda por nombre o SKU): se descarga exactamente lo que se ve en el listado.
+- Exportación **por chunks** (`FromQuery` + `WithCustomChunkSize`) y **en cola** (`->queue()`) para datasets grandes; los archivos generados se listan en la página para descargarlos.
+- Importación desde **XLSX, XLS o CSV** con `WithHeadingRow` y `WithValidation`: cada fila se valida por separado y las filas válidas se guardan aunque otras fallen (`SkipsOnFailure`).
+- **Upsert por SKU** (`WithUpserts`): si el SKU ya existe, el producto se actualiza en vez de duplicarse.
+- **Reporte de errores por fila**: número de fila, SKU y mensajes de error en español.
+- Lectura por bloques (`WithChunkReading`) e inserción por lotes (`WithBatchInserts`) para archivos grandes.
+- Normalización antes de validar: recorta espacios, pone el SKU en mayúsculas y acepta precios con coma decimal (`12,50` o `1.234,50`). Detecta automáticamente CSV separados por coma o por punto y coma.
+- Descarga de una **plantilla Excel vacía** con las columnas que espera la importación.
+- Seeder con **50 productos** de ejemplo y archivos de prueba en `public/ejemplos/`.
+- 26 pruebas con PHPUnit de importación, exportación, cola y plantilla.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requisitos
 
-## Learning Laravel
+- PHP 8.2+ (el proyecto usa Laravel 13 y Laravel Excel 4, que piden PHP 8.3 o superior)
+- Composer
+- Extensión SQLite de PHP (`pdo_sqlite`)
+- Extensiones de PHP que necesita PhpSpreadsheet: `zip`, `gd`, `xml`, `mbstring`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Instalación
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Clona el repositorio:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+   ```bash
+   git clone https://github.com/Baulcode/laravel-excel-importar-exportar.git
+   ```
 
-## Agentic Development
+2. Entra en la carpeta del proyecto:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   ```bash
+   cd laravel-excel-importar-exportar
+   ```
+
+3. Instala las dependencias:
+
+   ```bash
+   composer install
+   ```
+
+4. Copia el archivo de entorno:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+5. Genera la clave de la aplicación:
+
+   ```bash
+   php artisan key:generate
+   ```
+
+6. Crea la base de datos SQLite vacía (si no existe):
+
+   ```bash
+   touch database/database.sqlite
+   ```
+
+7. Crea las tablas y carga los 50 productos de ejemplo:
+
+   ```bash
+   php artisan migrate --seed
+   ```
+
+8. Arranca el servidor:
+
+   ```bash
+   php artisan serve
+   ```
+
+9. Abre http://127.0.0.1:8000 en el navegador.
+
+No hay usuario ni contraseña: la aplicación no tiene login.
+
+Para usar la **exportación en cola**, abre otra terminal en la carpeta del proyecto y deja corriendo el worker:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan queue:work
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Para ejecutar las pruebas:
 
-## Contributing
+```bash
+php artisan test
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Uso
 
-## Code of Conduct
+Toda la aplicación está en una sola pantalla (`/productos`):
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Importar productos**: elige un archivo XLSX, XLS o CSV con las columnas `nombre, sku, precio, stock, categoria` y pulsa *Importar*. Al terminar verás cuántos productos se crearon, cuántos se actualizaron y una tabla con los errores de cada fila. Con *Descargar plantilla vacía* obtienes un XLSX con las columnas correctas.
+- **Archivos de prueba** (`public/ejemplos/`):
+  - `productos-ejemplo.xlsx` y `productos-ejemplo.csv`: 12 productos; 4 SKU ya existen en el seeder (se actualizan) y 8 son nuevos.
+  - `productos-con-errores.csv`: 2 filas válidas y 7 con errores (nombre vacío, precio no numérico, stock negativo, SKU vacío o repetido…) para ver el reporte por fila.
+- **Exportar**: *Descargar XLSX* y *Descargar CSV* descargan al momento los productos que coinciden con los filtros. *Generar en cola* envía la exportación a la cola; cuando el worker la termina, el archivo aparece en *Exportaciones generadas* (se guarda en `storage/app/private/exportaciones`).
+- **Listado**: tabla paginada (15 por página) con búsqueda por nombre o SKU y filtro por categoría.
 
-## Security Vulnerabilities
+Archivos principales:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Archivo | Qué hace |
+|---|---|
+| `app/Exports/ProductosExport.php` | Exportación con filtros, formatos, estilos, autoajuste y chunks |
+| `app/Exports/PlantillaProductosExport.php` | Plantilla vacía para importar |
+| `app/Imports/ProductosImport.php` | Importación con validación por fila, upsert, lotes y chunks |
+| `app/Http/Controllers/ProductoController.php` | Listado, exportar, exportar en cola, plantilla e importar |
+| `resources/views/productos/index.blade.php` | Interfaz con Bootstrap |
+| `tests/Feature/` | Pruebas de importación y exportación |
 
-## License
+## Artículos relacionados
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Artículos relacionados | |
+|---|---|
+| [Laravel Excel: aprende a importar y exportar archivos Excel fácilmente con Laravel](https://www.baulphp.com/blog/laravel-excel-importar-exportar/) | [¿Cómo instalar el paquete laravel-excel?](https://www.baulphp.com/blog/como-instalar-el-paquete-laravel-excel/) |
+| [Importar archivo de Excel en Laravel](https://www.baulphp.com/blog/importar-archivo-de-excel-en-laravel/) | [Agregar encabezados en Laravel Excel](https://www.baulphp.com/blog/agregar-encabezados-en-laravel-excel/) |
+| [Tamaño automático de celdas al exportar con Laravel-Excel](https://www.baulphp.com/blog/tamano-automatico-de-celdas-al-exportar-con-laravel-excel/) | [Solución: Error al instalar maatwebsite/excel laravel](https://www.baulphp.com/blog/solucion-error-al-instalar-maatwebsite-excel-laravel/) |
+| [Generar Excel con PhpSpreadsheet y PHP & MySQL](https://www.baulphp.com/blog/generar-excel-con-phpspreadsheet-y-php-mysql/) | [Exportar archivos CSV PHP usando fputcsv()](https://www.baulphp.com/blog/exportar-archivos-csv-php-usando-fputcsv/) |
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia [MIT](https://opensource.org/licenses/MIT).

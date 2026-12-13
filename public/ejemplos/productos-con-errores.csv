@@ -1,0 +1,10 @@
+nombre,sku,precio,stock,categoria
+"Mochila para portátil",PRD-0201,39.9,20,Electrónica
+,PRD-0202,10,5,Hogar
+"Lámpara de pie",PRD-0203,gratis,10,Hogar
+"Cinta americana",PRD-0204,3.5,-4,Ferretería
+"Regla 30 cm",,1.2,100,Papelería
+"Grapas 26/6",PRD-0205,2.1,3.5,
+"Alfombrilla de ratón",PRD-0206,"12,50",40,Electrónica
+"Taladro (duplicado)",PRD-0207,49,3,Ferretería
+"Taladro (duplicado 2)",PRD-0207,51,2,Ferretería
