@@ -1,11 +1,14 @@
+
 * text=auto eol=lf
 
-*.blade.php diff=html
-*.css diff=css
-*.html diff=html
-*.md diff=markdown
-*.php diff=php
+# Identificar lenguajes
+*.php linguist-language=PHP
+*.blade.php linguist-language=Blade
 
-/.github export-ignore
-CHANGELOG.md export-ignore
-.styleci.yml export-ignore
+# Archivos generados y dependencias
+/vendor/ linguist-vendored
+/node_modules/ linguist-vendored
+/public/build/ linguist-generated
+
+# Archivos de documentación
+*.md linguist-documentation
